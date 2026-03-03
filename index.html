@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body{
+        margin: 0%;
+        padding: 0%;
+        box-sizing: border-box;
+    }
+    select{
+        width: 100px;
+        height: 30px;
+    }
+    .top{
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+    input{
+        width: 550px;
+        height: 30px;
+    }
+    .btn{
+        width: 150px;
+        height: 35px;
+        background-color: aqua;
+        border-radius: 5px;
+        border: 1px solid rgb(56, 56, 56);
+    }
+    .searching{
+        margin-left: 30px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+    }
+    .box{
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin-left: 55px;
+        margin-top: 30px;
+    }
+    .lightMode{
+        width: 150px;
+        height: 35px;
+        background-color: rgb(255, 255, 255);
+        color: rgb(0, 0, 0);
+        border-radius: 5px;
+        border: 1px solid rgb(56, 56, 56);
+        margin-left: 520px;
+        display: none;
+    }
+    .darkMode{
+        width: 150px;
+        height: 35px;
+        background-color: rgb(0, 0, 0);
+        color: white;
+        border-radius: 5px;
+        border: 1px solid rgb(56, 56, 56);
+        margin-left: 520px;
+    }
+</style>
+<body>
+    <div class="top">
+        <h1>Rick and Morty</h1>
+        <select>
+            <option value="select">Life</option>
+            <option value="dead">Dead</option>
+            <option value="alive">Alive</option>
+        </select>
+    </div>
+    <div class="searching">
+        <input type="text" placeholder="Search for a character..."> 
+        <button class="btn">Search</button>
+        <div class="modes">
+            <button class="darkMode">Dark Mode</button>
+            <button class="lightMode">Light Mode</button>
+        </div>
+    </div>
+    <div class="box">
+        
+    </div>
+</body>
+<script>
+    const URL = `https://rickandmortyapi.com/api/character`;
+    const select = document.querySelector("select");
+    const box = document.querySelector(".box");
+    const btn = document.querySelector(".btn");
+    const input = document.querySelector("input");
+    const darkMode = document.querySelector(".darkMode");
+    const lightMode = document.querySelector(".lightMode");
+
+    select.addEventListener("change", async function(){
+        const promise = await fetch(URL);
+        const data = await promise.json();
+        box.innerHTML = "";
+        console.log(data);
+
+        const value = select.value.toLowerCase();
+        const filtered = data.results.filter((character) =>
+           character.status.toLowerCase().includes(value)
+        );
+
+        if(filtered.length > 0){
+            for(let i = 0; i < filtered.length; i++){
+                const div = document.createElement("div");
+                div.style = `
+                background-color: aqua;
+                width: 300px;
+                margin-bottom: 30px;
+                display: flex;
+                flex-direction: column;
+                `;
+                div.innerHTML = `
+                <img src="${filtered[i].image}" alt="IMG">
+                <h1 style = "margin-left:20px;">${filtered[i].name}</h1>
+                <h4 style = "margin:0; margin-left:20px;">Status: ${filtered[i].status}</h4>
+                <h4 style = "margin:0; margin-left:20px;">Species: ${filtered[i].species}</h4>
+                <h4 style = "margin:0; margin-left:20px;">Gender: ${filtered[i].gender}</h4>
+                <h4 style = "margin:0; margin-left:20px;  margin-bottom: 20px;">Location: ${filtered[i].location.name}</h4>
+                `;
+                box.appendChild(div);
+            }
+        }
+    });
+
+    btn.addEventListener("click", async function(){
+        box.innerHTML = "";
+        const query = input.value.toLocaleLowerCase();
+
+        const promise = await fetch(URL);
+        const data = await promise.json();
+
+        const filtered = data.results.filter((character) =>
+        character.name.toLowerCase().includes(query)
+        );
+
+        for (let i = 0; i < filtered.length; i++) {
+
+        const div = document.createElement("div");
+            div.style = `
+                background-color: aqua;
+                width: 300px;
+                margin-bottom: 30px;
+                display: flex;
+                flex-direction: column;
+            `;
+            div.innerHTML = `
+                <img src="${filtered[i].image}" alt="IMG">
+                <h1 style = "margin-left:20px;">${filtered[i].name}</h1>
+                <h4 style = "margin:0; margin-left:20px;">Status: ${filtered[i].status}</h4>
+                <h4 style = "margin:0; margin-left:20px;">Species: ${filtered[i].species}</h4>
+                <h4 style = "margin:0; margin-left:20px;">Gender: ${filtered[i].gender}</h4>
+                <h4 style = "margin:0; margin-left:20px;  margin-bottom: 20px;">Location: ${filtered[i].location.name}</h4>
+            `;
+            box.appendChild(div);
+        };
+        });
+
+        darkMode.addEventListener("click", async function(){
+            document.body.style.backgroundColor = "black";
+            document.body.style.color = "white";
+            
+            darkMode.style.display = "none";
+            lightMode.style.display = "block";
+        });
+
+        lightMode.addEventListener("click", async function(){
+            document.body.style.backgroundColor = "white";
+            document.body.style.color = "black";
+
+            darkMode.style.display = "block";
+            lightMode.style.display = "none";
+        });
+
+</script>
+</html>
